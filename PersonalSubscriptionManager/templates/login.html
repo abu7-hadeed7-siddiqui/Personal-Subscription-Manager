@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — SubManager</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 22px 0;
+    }
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .divider span {
+      font-size: 11px;
+      color: var(--text3);
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .create-account-link {
+      display: block;
+      text-align: center;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border2);
+      background: transparent;
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      font-family: 'Space Grotesk', sans-serif;
+      transition: var(--transition);
+      letter-spacing: 0.2px;
+    }
+    .create-account-link:hover {
+      background: var(--cyan-dim);
+      border-color: rgba(0,212,255,0.3);
+      transform: translateY(-1px);
+    }
+    .welcome-text {
+      font-size: 13px;
+      color: var(--text3);
+      line-height: 1.6;
+      margin-bottom: 28px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<div class="login-wrapper">
+  <div class="login-box">
+
+    <!-- Logo -->
+    <div class="login-logo">
+      <div class="login-logo-icon">S</div>
+      <h1>SubManager</h1>
+    </div>
+    <p class="welcome-text">
+      Track all your subscriptions in one place.<br>
+      Know exactly what you spend every month.
+    </p>
+
+    <!-- Error Message -->
+    {% if error %}
+    <div class="alert alert-error">⚠ {{ error }}</div>
+    {% endif %}
+
+    <!-- Success Message after registration -->
+    {% if success %}
+    <div class="alert alert-success">✓ {{ success }}</div>
+    {% endif %}
+
+    <!-- Login Form -->
+    <form method="POST" action="/login">
+
+      <div class="form-group">
+        <label>Username</label>
+        <input
+          type="text"
+          name="username"
+          placeholder="Enter your username"
+          required
+          autocomplete="username">
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input
+          type="password"
+          name="password"
+          placeholder="Enter your password"
+          required
+          autocomplete="current-password">
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+        Sign in →
+      </button>
+
+    </form>
+
+    <!-- Divider -->
+    <div class="divider">
+      <span>or</span>
+    </div>
+
+    <!-- Create Account Link -->
+    <a href="/register" class="create-account-link">
+      ✦ Create a new account
+    </a>
+
+  </div>
+</div>
+
+</body>
+</html>

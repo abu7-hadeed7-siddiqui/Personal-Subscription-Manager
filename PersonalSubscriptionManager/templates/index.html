@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — SubManager</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<div class="navbar">
+  <a href="/" class="logo">
+    <div class="logo-icon">S</div>
+    Sub<span>Manager</span>
+  </a>
+  <nav>
+    <a href="/dashboard" class="active">Dashboard</a>
+    <a href="/add">Add new</a>
+    <a href="/logout">Logout</a>
+  </nav>
+</div>
+
+<div class="container">
+
+  <div class="page-header">
+    <div>
+      <div class="page-title">Dashboard <span>↗</span></div>
+      <div class="page-sub">Welcome back, {{ username }} — here's your overview</div>
+    </div>
+    <a href="/add" class="btn btn-primary">+ Add subscription</a>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+      <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="cards-row">
+    <div class="card c-cyan">
+      <div class="card-icon">📋</div>
+      <h3>Subscriptions</h3>
+      <div class="value">{{ total_count }}</div>
+      <div class="sub-text">Active services</div>
+    </div>
+    <div class="card c-gold">
+      <div class="card-icon">₹</div>
+      <h3>Monthly</h3>
+      <div class="value">₹{{ monthly_total }}</div>
+      <div class="sub-text">This month total</div>
+    </div>
+    <div class="card c-green">
+      <div class="card-icon">📅</div>
+      <h3>Yearly</h3>
+      <div class="value">₹{{ yearly_total }}</div>
+      <div class="sub-text">Projected annual</div>
+    </div>
+    <div class="card c-pink">
+      <div class="card-icon">🔔</div>
+      <h3>Bills due</h3>
+      <div class="value">{{ upcoming_count }}</div>
+      <div class="sub-text">Next 7 days</div>
+    </div>
+  </div>
+
+  {% if reminders %}
+  <div class="reminder-box">
+    <div class="reminder-title">
+      <div class="reminder-dot"></div>
+      Upcoming bills — next 7 days
+    </div>
+    {% for r in reminders %}
+    <div class="reminder-item">
+      <span class="reminder-service">{{ r.service_name }}</span>
+      <span class="reminder-date">{{ r.billing_date }}</span>
+      <span class="reminder-cost">₹{{ r.cost }}</span>
+      {% if r.days_left == 0 %}
+        <span class="days-left days-urgent">Due today!</span>
+      {% elif r.days_left <= 2 %}
+        <span class="days-left days-urgent">{{ r.days_left }}d left</span>
+      {% elif r.days_left <= 5 %}
+        <span class="days-left days-soon">{{ r.days_left }}d left</span>
+      {% else %}
+        <span class="days-left days-ok">{{ r.days_left }}d left</span>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="table-container">
+    <div class="table-header">
+      <h2>My subscriptions</h2>
+      <a href="/add" class="btn btn-primary btn-sm">+ Add new</a>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Service</th>
+          <th>Category</th>
+          <th>Cost / month</th>
+          <th>Billing date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sub in subscriptions %}
+        <tr>
+          <td class="id-cell">{{ loop.index }}</td>
+          <td class="service-cell">{{ sub.service_name }}</td>
+          <td>
+            <span class="cat-badge cat-{{ sub.category | lower }}">
+              {{ sub.category }}
+            </span>
+          </td>
+          <td class="cost-cell">₹{{ sub.cost }}</td>
+          <td class="date-cell">{{ sub.billing_date }}</td>
+          <td>
+            {% if sub.status == 'active' %}
+              <span class="badge badge-active">Active</span>
+            {% else %}
+              <span class="badge badge-inactive">Inactive</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="action-group">
+              <a href="/edit/{{ sub.sub_id }}" class="btn btn-warning btn-sm">Edit</a>
+              <a href="/delete/{{ sub.sub_id }}"
+                 class="btn btn-danger btn-sm"
+                 onclick="return confirm('Delete {{ sub.service_name }}?')">Delete</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+
+        {% if not subscriptions %}
+        <tr>
+          <td colspan="7">
+            <div class="empty-state">
+              <div class="empty-state-icon">📭</div>
+              No subscriptions yet.
+              <p><a href="/add">Add your first subscription →</a></p>
+            </div>
+          </td>
+        </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<div class="footer">
+  Personal Subscription Manager &copy; 2025 — Built with Flask + MySQL
+</div>
+
+<script>
+  document.querySelectorAll('.value').forEach(el => {
+    const text = el.textContent.trim();
+    const num = parseFloat(text.replace(/[₹,]/g, ''));
+    if (!isNaN(num) && num > 0) {
+      const isRupee = text.includes('₹');
+      let start = 0;
+      const duration = 900;
+      const step = num / (duration / 16);
+      const timer = setInterval(() => {
+        start += step;
+        if (start >= num) { start = num; clearInterval(timer); }
+        const display = Math.floor(start);
+        el.textContent = isRupee ? '₹' + display.toLocaleString('en-IN') : display;
+      }, 16);
+    }
+  });
+</script>
+
+</body>
+</html>
